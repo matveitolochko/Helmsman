@@ -1,0 +1,103 @@
+{
+    "$schema": "https://json-schema.org/draft-07/schema#",
+    "title": "Helmsman Configuration",
+    "type": "object",
+    "properties": {
+        "debounce": {
+            "type": "number",
+            "description": "Debounce duration in milliseconds.",
+            "minimum": 0,
+            "default": 400
+        },
+        "ollama": {
+            "type": "object",
+            "properties": {
+                "url": {
+                    "type": "string",
+                    "format": "uri",
+                    "description": "Ollama's API URL (all the way up to, and including /api/).",
+                    "default": "http://localhost:11434/api/"
+                },
+                "model": {
+                    "type": "string",
+                    "description": "Model name.",
+                    "default": "qwen2.5-coder:1.5b-base"
+                },
+                "system": {
+                    "type": "string",
+                    "description": "System prompt for the model to generate a response from.",
+                    "default": "You are Helmsman: a powerfull AI Assistant designed to help write amazing code."
+                },
+                "think": {
+                    "description": "When true, returns separate thinking output in addition to content. Can be a boolean (true/false) or a string (\"high\", \"medium\", \"low\") for supported models.",
+                    "oneOf": [
+                        {
+                            "type": "boolean"
+                        },
+                        {
+                            "type": "string",
+                            "enum": [
+                                "high",
+                                "medium",
+                                "low"
+                            ]
+                        }
+                    ],
+                    "default": false
+                },
+                "keep_alive": {
+                    "type": "string",
+                    "description": "Model keep-alive duration (for example `5m` or `0` to unload immediately).",
+                    "default": "3m"
+                },
+                "seed": {
+                    "type": "integer",
+                    "description": "Random seed used for reproducible outputs."
+                },
+                "temperature": {
+                    "type": "number",
+                    "description": "Controls randomness in generation (higher = more random).",
+                    "default": 0.7
+                },
+                "top_k": {
+                    "type": "integer",
+                    "description": "Limits next token selection to the K most likely.",
+                    "default": 40
+                },
+                "top_p": {
+                    "type": "number",
+                    "description": "Cumulative probability threshold for nucleus sampling.",
+                    "default": 0.7
+                },
+                "min_p": {
+                    "type": "number",
+                    "description": "Minimum probability threshold for token selection."
+                },
+                "stop": {
+                    "description": "Stop sequences that will halt generation.",
+                    "oneOf": [
+                        {
+                            "type": "string"
+                        },
+                        {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        }
+                    ],
+                    "default": ["<EOT>", "\n\n"]
+                },
+                "num_ctx": {
+                    "type": "integer",
+                    "description": "Context length size (number of tokens)."
+                },
+                "num_predict": {
+                    "type": "integer",
+                    "description": "Maximum number of tokens to generate.",
+                    "default": 64
+                }
+            }
+        }
+    }
+}

@@ -1,0 +1,347 @@
+{
+    "name": "helmsman",
+    "displayName": "Helmsman",
+    "description": "Miniature AI Inline Assistant",
+    "version": "0.0.1",
+    "publisher": "matveitolochko",
+    "license": "MIT",
+    "repository": {
+        "type": "git",
+        "url": "https://github.com/matveitolochko/Helmsman"
+    },
+    "extensionKind": [
+        "ui",
+        "workspace"
+    ],
+    "pricing": "Free",
+    "galleryBanner": {
+        "color": "#556E87",
+        "theme": "dark"
+    },
+    "categories": [
+        "Programming Languages",
+        "Machine Learning",
+        "Other",
+        "AI"
+    ],
+    "keywords": [
+        "AI",
+        "LLM",
+        "Helmsman",
+        "Autocomplete",
+        "AI Assistant",
+        "Code Assist",
+        "Code Completion",
+        "Pair Programmer"
+    ],
+    "engines": {
+        "vscode": "^1.90.0"
+    },
+    "activationEvents": [
+        "onStartupFinished"
+    ],
+    "main": ".build/extension.js",
+    "files": [
+        ".build/extension.js",
+        ".build/config.schema.json",
+        "LICENSE"
+    ],
+    "contributes": {
+        "configuration":{
+            "title": "Helmsman Configuration",
+            "properties": {
+                "helmsman": {
+                    "type": "object",
+                    "properties": {
+                        "debounce": {
+                            "type": "number",
+                            "description": "Debounce duration in milliseconds.",
+                            "minimum": 0,
+                            "default": 400
+                        },
+                        "ollama": {
+                            "type": "object",
+                            "properties": {
+                                "url": {
+                                    "type": "string",
+                                    "format": "uri",
+                                    "description": "Ollama's API URL (all the way up to, and including /api/).",
+                                    "default": "http://localhost:11434/api/"
+                                },
+                                "model": {
+                                    "type": "string",
+                                    "description": "Model name.",
+                                    "default": "qwen2.5-coder:1.5b-base"
+                                },
+                                "system": {
+                                    "type": "string",
+                                    "description": "System prompt for the model to generate a response from.",
+                                    "default": "You are Helmsman: a powerfull AI Assistant designed to help write amazing code."
+                                },
+                                "think": {
+                                    "description": "When true, returns separate thinking output in addition to content. Can be a boolean (true/false) or a string (\"high\", \"medium\", \"low\") for supported models.",
+                                    "oneOf": [
+                                        {
+                                            "type": "boolean"
+                                        },
+                                        {
+                                            "type": "string",
+                                            "enum": [
+                                                "high",
+                                                "medium",
+                                                "low"
+                                            ]
+                                        }
+                                    ],
+                                    "default": false
+                                },
+                                "keep_alive": {
+                                    "type": "string",
+                                    "description": "Model keep-alive duration (for example `5m` or `0` to unload immediately).",
+                                    "default": "3m"
+                                },
+                                "seed": {
+                                    "type": "integer",
+                                    "description": "Random seed used for reproducible outputs."
+                                },
+                                "temperature": {
+                                    "type": "number",
+                                    "description": "Controls randomness in generation (higher = more random).",
+                                    "default": 0.7
+                                },
+                                "top_k": {
+                                    "type": "integer",
+                                    "description": "Limits next token selection to the K most likely.",
+                                    "default": 40
+                                },
+                                "top_p": {
+                                    "type": "number",
+                                    "description": "Cumulative probability threshold for nucleus sampling.",
+                                    "default": 0.7
+                                },
+                                "min_p": {
+                                    "type": "number",
+                                    "description": "Minimum probability threshold for token selection."
+                                },
+                                "stop": {
+                                    "description": "Stop sequences that will halt generation.",
+                                    "oneOf": [
+                                        {
+                                            "type": "string"
+                                        },
+                                        {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "string"
+                                            }
+                                        }
+                                    ],
+                                    "default": ["<EOT>", "\n\n"]
+                                },
+                                "num_ctx": {
+                                    "type": "integer",
+                                    "description": "Context length size (number of tokens)."
+                                },
+                                "num_predict": {
+                                    "type": "integer",
+                                    "description": "Maximum number of tokens to generate.",
+                                    "default": 64
+                                }
+                            }
+                        }
+                    }
+                },
+                "helmsman.debounce": {
+                    "type": "number",
+                    "description": "Debounce duration in milliseconds.",
+                    "minimum": 0,
+                    "default": 400
+                },
+                "helmsman.ollama": {
+                    "type": "object",
+                    "properties": {
+                        "url": {
+                            "type": "string",
+                            "format": "uri",
+                            "description": "Ollama's API URL (all the way up to, and including /api/).",
+                            "default": "http://localhost:11434/api/"
+                        },
+                        "model": {
+                            "type": "string",
+                            "description": "Model name.",
+                            "default": "qwen2.5-coder:1.5b-base"
+                        },
+                        "system": {
+                            "type": "string",
+                            "description": "System prompt for the model to generate a response from.",
+                            "default": "You are Helmsman: a powerfull AI Assistant designed to help write amazing code."
+                        },
+                        "think": {
+                            "description": "When true, returns separate thinking output in addition to content. Can be a boolean (true/false) or a string (\"high\", \"medium\", \"low\") for supported models.",
+                            "oneOf": [
+                                {
+                                    "type": "boolean"
+                                },
+                                {
+                                    "type": "string",
+                                    "enum": [
+                                        "high",
+                                        "medium",
+                                        "low"
+                                    ]
+                                }
+                            ],
+                            "default": false
+                        },
+                        "keep_alive": {
+                            "type": "string",
+                            "description": "Model keep-alive duration (for example `5m` or `0` to unload immediately).",
+                            "default": "3m"
+                        },
+                        "seed": {
+                            "type": "integer",
+                            "description": "Random seed used for reproducible outputs."
+                        },
+                        "temperature": {
+                            "type": "number",
+                            "description": "Controls randomness in generation (higher = more random).",
+                            "default": 0.7
+                        },
+                        "top_k": {
+                            "type": "integer",
+                            "description": "Limits next token selection to the K most likely.",
+                            "default": 40
+                        },
+                        "top_p": {
+                            "type": "number",
+                            "description": "Cumulative probability threshold for nucleus sampling.",
+                            "default": 0.7
+                        },
+                        "min_p": {
+                            "type": "number",
+                            "description": "Minimum probability threshold for token selection."
+                        },
+                        "stop": {
+                            "description": "Stop sequences that will halt generation.",
+                            "oneOf": [
+                                {
+                                    "type": "string"
+                                },
+                                {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "string"
+                                    }
+                                }
+                            ],
+                            "default": ["<EOT>", "\n\n"]
+                        },
+                        "num_ctx": {
+                            "type": "integer",
+                            "description": "Context length size (number of tokens)."
+                        },
+                        "num_predict": {
+                            "type": "integer",
+                            "description": "Maximum number of tokens to generate.",
+                            "default": 64
+                        }
+                    }
+                },
+                "helmsman.ollama.url": {
+                    "type": "string",
+                    "format": "uri",
+                    "description": "Ollama's API URL (all the way up to, and including /api/).",
+                    "default": "http://localhost:11434/api/"
+                },
+                "helmsman.ollama.model": {
+                    "type": "string",
+                    "description": "Model name.",
+                    "default": "qwen2.5-coder:1.5b-base"
+                },
+                "helmsman.ollama.system": {
+                    "type": "string",
+                    "description": "System prompt for the model to generate a response from.",
+                    "default": "You are Helmsman: a powerfull AI Assistant designed to help write amazing code."
+                },
+                "helmsman.ollama.think": {
+                    "description": "When true, returns separate thinking output in addition to content. Can be a boolean (true/false) or a string (\"high\", \"medium\", \"low\") for supported models.",
+                    "oneOf": [
+                        {
+                            "type": "boolean"
+                        },
+                        {
+                            "type": "string",
+                            "enum": [
+                                "high",
+                                "medium",
+                                "low"
+                            ]
+                        }
+                    ],
+                    "default": false
+                },
+                "helmsman.ollama.keep_alive": {
+                    "type": "string",
+                    "description": "Model keep-alive duration (for example `5m` or `0` to unload immediately).",
+                    "default": "3m"
+                },
+                "helmsman.ollama.seed": {
+                    "type": "integer",
+                    "description": "Random seed used for reproducible outputs."
+                },
+                "helmsman.ollama.temperature": {
+                    "type": "number",
+                    "description": "Controls randomness in generation (higher = more random).",
+                    "default": 0.7
+                },
+                "helmsman.ollama.top_k": {
+                    "type": "integer",
+                    "description": "Limits next token selection to the K most likely.",
+                    "default": 40
+                },
+                "helmsman.ollama.top_p": {
+                    "type": "number",
+                    "description": "Cumulative probability threshold for nucleus sampling.",
+                    "default": 0.7
+                },
+                "helmsman.ollama.min_p": {
+                    "type": "number",
+                    "description": "Minimum probability threshold for token selection."
+                },
+                "helmsman.ollama.stop": {
+                    "description": "Stop sequences that will halt generation.",
+                    "oneOf": [
+                        {
+                            "type": "string"
+                        },
+                        {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        }
+                    ],
+                    "default": ["<EOT>", "\n\n"]
+                },
+                "helmsman.ollama.num_ctx": {
+                    "type": "integer",
+                    "description": "Context length size (number of tokens)."
+                },
+                "helmsman.ollama.num_predict": {
+                    "type": "integer",
+                    "description": "Maximum number of tokens to generate.",
+                    "default": 64
+                }
+            }
+        },
+        "jsonValidation": [
+            {
+                "fileMatch": "helmsman.config.json",
+                "url": ".build/config.schema.json"
+            }
+        ]
+    },
+    "devDependencies": {
+        "@types/vscode": "^1.90.0"
+    }
+}

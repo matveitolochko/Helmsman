@@ -1,0 +1,10 @@
+{
+    "tasks": {
+        "dev": "deno run -A --watch=./build.ts,./src/vscode.ts build.ts --watch",
+        "release": "deno run -A build.ts --release"
+    },
+    "imports": {
+        "vscode": "npm:@types/vscode@1.90.0",
+        "esbuild": "npm:esbuild"
+    }
+}
